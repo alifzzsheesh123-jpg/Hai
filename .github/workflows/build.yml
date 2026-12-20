@@ -12,14 +12,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Ekstrak ZIP proyek
+      - name: Siapkan proyek
         run: |
-          ZIP="$(ls *.zip | head -1)"
-          echo "Memakai ZIP: $ZIP"
           mkdir -p src
-          unzip -q -o "$ZIP" -d src
-          ROOT="$(dirname "$(find src -name settings.gradle.kts | head -1)")"
+          ZIP="$(find . -maxdepth 2 -iname '*.zip' -not -path './src/*' | head -1)"
+          if [ -n "$ZIP" ]; then
+            echo "Memakai ZIP: $ZIP"
+            unzip -q -o "$ZIP" -d src
+            ROOT="$(dirname "$(find src -name settings.gradle.kts | head -1)")"
+          else
+            echo "Tidak ada ZIP, memakai file langsung dari repositori"
+            ROOT="$(dirname "$(find . -name settings.gradle.kts -not -path './src/*' | head -1)")"
+          fi
           echo "Folder proyek: $ROOT"
+          if [ ! -f "$ROOT/settings.gradle.kts" ]; then echo "settings.gradle.kts tidak ditemukan"; ls -R | head -50; exit 1; fi
           echo "ROOT=$ROOT" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
