@@ -15,7 +15,7 @@ jobs:
       - name: Siapkan proyek
         run: |
           mkdir -p src
-          ZIP="$(find . -maxdepth 2 -iname '*.zip' -not -path './src/*' | head -1)"
+          ZIP="$(find . -iname '*.zip' -not -path './src/*' -not -path './.git/*' | head -1)"
           if [ -n "$ZIP" ]; then
             echo "Memakai ZIP: $ZIP"
             unzip -q -o "$ZIP" -d src
